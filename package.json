@@ -16,7 +16,15 @@
     "cache:google": "node src/app.js --target=google.com --port=3000",
     "cache:github": "node src/app.js --target=github.com --port=3001",
     "cache:stackoverflow": "node src/app.js --target=stackoverflow.com --port=3002",
-    "cache:custom": "echo 'Usage: npm run start -- --target=example.com --port=3000'"
+    "cache:custom": "echo 'Usage: npm run start -- --target=example.com --port=3000'",
+    "pm2:start": "pm2 start ecosystem.config.js",
+    "pm2:stop": "pm2 stop ecosystem.config.js",
+    "pm2:restart": "pm2 restart ecosystem.config.js",
+    "pm2:reload": "pm2 reload ecosystem.config.js",
+    "pm2:delete": "pm2 delete ecosystem.config.js",
+    "pm2:logs": "pm2 logs",
+    "pm2:monit": "pm2 monit",
+    "pm2:status": "pm2 status"
   },
   "keywords": [
     "cache",
@@ -52,6 +60,9 @@
     "eslint": "^8.47.0",
     "eslint-config-standard": "^17.1.0",
     "supertest": "^6.3.3"
+  },
+  "optionalDependencies": {
+    "pm2": "^5.3.0"
   },
   "engines": {
     "node": ">=16.0.0"

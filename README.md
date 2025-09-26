@@ -33,7 +33,26 @@
 ./start.sh --help
 ```
 
-### 方式二：使用npm scripts
+### 方式二：使用PM2进程管理（推荐生产环境）
+
+```bash
+# 安装依赖
+npm install
+
+# 使用PM2启动脚本（推荐）
+./start-pm2.sh --target=example.com --port=3000
+
+# 或使用npm scripts
+npm run pm2:start         # 启动所有配置的PM2进程
+npm run pm2:stop          # 停止所有PM2进程
+npm run pm2:restart       # 重启所有PM2进程
+npm run pm2:reload        # 重载所有PM2进程（零停机）
+npm run pm2:logs          # 查看PM2日志
+npm run pm2:monit         # 打开PM2监控界面
+npm run pm2:status        # 查看PM2进程状态
+```
+
+### 方式三：使用npm scripts
 
 ```bash
 # 安装依赖
@@ -51,7 +70,7 @@ npm run cache:github      # GitHub缓存服务，端口3001
 npm run cache:stackoverflow # StackOverflow缓存服务，端口3002
 ```
 
-### 方式三：Docker部署
+### 方式四：Docker部署
 
 ```bash
 # 构建镜像
@@ -73,7 +92,84 @@ docker-compose up -d
 |------|------|------|
 | `--target=<site>` | 指定目标网站 | `--target=google.com` |
 | `--port=<port>` | 指定服务端口 | `--port=3000` |
+| `--instances=<num>` | PM2实例数量 | `--instances=2` |
+| `--env=<env>` | 环境模式 | `--env=production` |
 | `-h, --help` | 显示帮助信息 | `--help` |
+
+## 🚀 PM2 进程管理
+
+### PM2 优势
+- **自动重启**: 进程崩溃时自动重启
+- **负载均衡**: 支持多实例负载均衡
+- **零停机部署**: 支持零停机重载
+- **监控面板**: 实时监控进程状态
+- **日志管理**: 统一的日志管理
+- **开机自启**: 系统重启后自动启动
+
+### PM2 常用命令
+
+```bash
+# 启动服务
+pm2 start ecosystem.config.js
+
+# 启动特定应用
+pm2 start ecosystem.config.js --only universal-cdn-cache-server
+
+# 查看状态
+pm2 status
+
+# 查看日志
+pm2 logs universal-cdn-cache-server
+pm2 logs --lines 100
+
+# 重启应用
+pm2 restart universal-cdn-cache-server
+
+# 重载应用（零停机）
+pm2 reload universal-cdn-cache-server
+
+# 停止应用
+pm2 stop universal-cdn-cache-server
+
+# 删除应用
+pm2 delete universal-cdn-cache-server
+
+# 监控面板
+pm2 monit
+
+# 保存当前进程列表
+pm2 save
+
+# 设置开机自启
+pm2 startup
+
+# 查看详细信息
+pm2 show universal-cdn-cache-server
+```
+
+### PM2 配置文件说明
+
+`ecosystem.config.js` 文件包含以下配置：
+
+```javascript
+{
+  name: 'universal-cdn-cache-server',    // 应用名称
+  script: 'src/app.js',                  // 启动脚本
+  args: '--target=zeeklog.com --port=3000', // 启动参数
+  instances: 1,                          // 实例数量
+  exec_mode: 'fork',                     // 执行模式
+  max_memory_restart: '1G',              // 内存限制
+  env: {                                 // 环境变量
+    NODE_ENV: 'development',
+    TARGET_SITE: 'zeeklog.com',
+    PORT: 3000
+  },
+  log_file: './logs/combined.log',       // 日志文件
+  autorestart: true,                     // 自动重启
+  max_restarts: 10,                      // 最大重启次数
+  min_uptime: '10s'                      // 最小运行时间
+}
+```
 
 ## 💡 使用示例
 
@@ -240,7 +336,10 @@ module.exports = {
 ├── scripts/
 │   ├── deploy.sh            # 部署脚本
 │   └── monitor.sh           # 监控脚本
+├── logs/                    # 日志目录
 ├── start.sh                 # 快速启动脚本
+├── start-pm2.sh            # PM2启动脚本
+├── ecosystem.config.js     # PM2配置文件
 ├── Dockerfile               # Docker配置
 ├── docker-compose.yml       # Docker Compose配置
 └── README.md               # 项目文档
@@ -255,11 +354,20 @@ npm install
 # 开发模式（自动重启）
 npm run dev
 
+# 使用PM2开发模式
+./start-pm2.sh --target=localhost:8080 --port=3000 --env=development
+
 # 代码检查
 npm run lint
 
 # 运行测试
 npm test
+
+# PM2开发命令
+npm run pm2:start    # 启动PM2进程
+npm run pm2:logs     # 查看日志
+npm run pm2:monit    # 监控面板
+npm run pm2:stop     # 停止进程
 ```
 
 ## 📈 性能优化
